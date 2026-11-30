@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lightkeeper</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div id="hud" hidden>
+    <div class="card hud-title">
+      <strong data-hud="title"></strong>
+      <span data-hud="subtitle"></span>
+    </div>
+    <div class="card hud-moves">
+      <strong data-hud="moves"></strong>
+      <span data-hud="par"></span>
+    </div>
+    <p class="card hud-tip" data-hud="tip" hidden></p>
+    <p class="card hud-info" data-hud="info" hidden></p>
+    <div class="hud-actions">
+      <button class="btn" data-action="undo" data-hud="undo"><span data-i18n="hud.undo"></span> <kbd>Z</kbd></button>
+      <button class="btn" data-action="reset"><span data-i18n="hud.reset"></span> <kbd>R</kbd></button>
+      <button class="btn" data-action="hint"><span data-i18n="hud.hint"></span> <kbd>H</kbd></button>
+      <button class="btn" data-action="pause"><span data-i18n="hud.menu"></span> <kbd>Esc</kbd></button>
+    </div>
+  </div>
+
+  <div class="toasts" data-hud="toasts" aria-live="polite"></div>
+
+  <aside class="card workshop-panel" data-workshop hidden>
+    <header class="workshop-head">
+      <h2 data-i18n="workshop.title"></h2>
+      <button class="btn small" data-action="workshopBack" data-i18n="workshop.back"></button>
+    </header>
+    <label class="field stacked">
+      <span data-i18n="workshop.name"></span>
+      <input type="text" maxlength="40" data-workshop-field="name">
+    </label>
+    <div class="field-row">
+      <span data-i18n="workshop.size"></span>
+      <label><span class="sr-only" data-i18n="workshop.columns"></span><input type="number" data-workshop-field="columns"></label>
+      <span aria-hidden="true">×</span>
+      <label><span class="sr-only" data-i18n="workshop.rows"></span><input type="number" data-workshop-field="rows"></label>
+    </div>
+    <h3 data-i18n="workshop.pieces"></h3>
+    <div class="chip-grid" data-workshop-field="tools"></div>
+    <div data-workshop-field="colorRow">
+      <h3 data-i18n="workshop.color"></h3>
+      <div class="swatches" data-workshop-field="colors"></div>
+    </div>
+    <div data-workshop-field="linkRow">
+      <h3 data-i18n="workshop.link"></h3>
+      <div class="chip-grid links" data-workshop-field="links"></div>
+    </div>
+    <p class="workshop-status" data-workshop-field="status" role="status"></p>
+    <ul class="workshop-problems" data-workshop-field="problems"></ul>
+    <div class="workshop-actions">
+      <button class="btn" data-action="workshopUndo" data-workshop-field="undo" data-i18n="workshop.undo"></button>
+      <button class="btn" data-action="workshopClear" data-i18n="workshop.clear"></button>
+      <button class="btn" data-action="workshopShare" data-i18n="workshop.share"></button>
+      <button class="btn" data-action="workshopTest" data-workshop-field="test" data-i18n="workshop.test"></button>
+      <button class="btn primary" data-action="workshopSave" data-workshop-field="save" data-i18n="workshop.save"></button>
+    </div>
+    <p class="hint" data-i18n="workshop.help"></p>
+  </aside>
+
+  <section class="screen" data-screen="main" hidden>
+    <div class="panel">
+      <h1 class="title">Lightkeeper</h1>
+      <p class="subtitle" data-i18n="menu.subtitle"></p>
+      <div class="actions">
+        <button class="btn primary" data-action="campaign">
+          <span data-i18n="menu.campaign"></span>
+          <small data-menu="stars"></small>
+        </button>
+        <button class="btn" data-action="daily">
+          <span data-i18n="menu.daily"></span>
+          <small data-menu="daily"></small>
+        </button>
+        <button class="btn" data-action="endless">
+          <span data-i18n="menu.endless"></span>
+          <small data-menu="endless"></small>
+        </button>
+        <button class="btn" data-action="library" data-i18n="menu.workshop"></button>
+        <div class="actions-row">
+          <button class="btn" data-action="stats" data-i18n="menu.stats"></button>
+          <button class="btn" data-action="achievements" data-i18n="menu.achievements"></button>
+          <button class="btn" data-action="settings" data-i18n="menu.settings"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="levels" hidden>
+    <div class="panel wide">
+      <h2 data-i18n="levels.title"></h2>
+      <div class="chapters" data-chapters></div>
+      <div class="actions">
+        <button class="btn primary" data-action="mainMenu" data-i18n="common.back"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="settings" hidden>
+    <div class="panel">
+      <h2 data-i18n="settings.title"></h2>
+      <form class="settings" data-settings>
+        <label class="field">
+          <span data-i18n="settings.language"></span>
+          <select name="language"></select>
+        </label>
+        <label class="field toggle">
+          <span data-i18n="settings.sound"></span>
+          <input type="checkbox" name="sound">
+        </label>
+        <label class="field toggle">
+          <span data-i18n="settings.animations"></span>
+          <input type="checkbox" name="animations">
+        </label>
+        <label class="field toggle">
+          <span data-i18n="settings.colourLabels"></span>
+          <input type="checkbox" name="colourLabels">
+        </label>
+      </form>
+      <div class="actions">
+        <button class="btn primary" data-action="back" data-i18n="common.back"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="pause" hidden>
+    <div class="panel">
+      <h2 data-i18n="pause.title"></h2>
+      <div class="actions">
+        <button class="btn primary" data-action="resume" data-i18n="pause.resume"></button>
+        <button class="btn" data-action="restart" data-i18n="pause.restart"></button>
+        <button class="btn" data-action="levelSelect" data-context="campaign" data-i18n="pause.levels"></button>
+        <button class="btn" data-action="skip" data-context="endless" data-i18n="pause.skip"></button>
+        <button class="btn" data-action="backToWorkshop" data-context="test" data-i18n="pause.workshop"></button>
+        <button class="btn" data-action="library" data-context="library" data-i18n="pause.library"></button>
+        <button class="btn" data-action="settings" data-i18n="menu.settings"></button>
+        <button class="btn" data-action="mainMenu" data-i18n="common.mainMenu"></button>
+      </div>
+      <p class="hint" data-i18n="pause.keys"></p>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="complete" hidden>
+    <div class="panel">
+      <h2 data-i18n="complete.title"></h2>
+      <p class="stars big" data-complete="stars"></p>
+      <p class="badge" data-complete="newBest" hidden></p>
+      <dl class="results">
+        <dt data-i18n="complete.moves"></dt><dd data-complete="moves"></dd>
+        <dt data-i18n="complete.par"></dt><dd data-complete="par"></dd>
+        <dt data-i18n="complete.hints"></dt><dd data-complete="hints"></dd>
+      </dl>
+      <p class="note" data-complete="allDone" data-i18n="complete.allDone" hidden></p>
+      <p class="note" data-complete="daily" hidden></p>
+      <div class="actions">
+        <button class="btn primary" data-action="next" data-complete="next" data-context="campaign endless"></button>
+        <button class="btn" data-action="backToWorkshop" data-context="test" data-i18n="pause.workshop"></button>
+        <button class="btn" data-action="restart" data-i18n="complete.retry"></button>
+        <button class="btn" data-action="levelSelect" data-context="campaign" data-i18n="complete.levels"></button>
+        <button class="btn" data-action="library" data-context="library" data-i18n="pause.library"></button>
+        <button class="btn" data-action="mainMenu" data-context="campaign endless daily library" data-i18n="common.mainMenu"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="stats" hidden>
+    <div class="panel">
+      <h2 data-i18n="stats.title"></h2>
+      <dl class="results stats" data-stats></dl>
+      <div class="actions">
+        <button class="btn primary" data-action="mainMenu" data-i18n="common.back"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="achievements" hidden>
+    <div class="panel wide">
+      <h2 data-i18n="achievements.title"></h2>
+      <p class="subtitle" data-achievement-summary></p>
+      <ul class="achievement-list" data-achievement-list></ul>
+      <div class="actions">
+        <button class="btn primary" data-action="mainMenu" data-i18n="common.back"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="library" hidden>
+    <div class="panel wide">
+      <h2 data-i18n="library.title"></h2>
+      <div class="actions-row">
+        <button class="btn primary" data-action="newCustom" data-i18n="library.new"></button>
+        <button class="btn" data-action="importCustom" data-i18n="library.import"></button>
+      </div>
+      <ul class="library-list" data-library-list></ul>
+      <div class="actions">
+        <button class="btn" data-action="mainMenu" data-i18n="common.back"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="share" hidden>
+    <div class="panel">
+      <h2 data-i18n="share.title"></h2>
+      <p class="subtitle" data-i18n="share.help"></p>
+      <textarea class="share-text" rows="8" spellcheck="false" data-share-text></textarea>
+      <div class="actions-row">
+        <button class="btn" data-action="shareCopy" data-i18n="share.copy"></button>
+        <button class="btn primary" data-action="shareLoad" data-i18n="share.load"></button>
+        <button class="btn" data-action="shareBack" data-i18n="common.back"></button>
+      </div>
+    </div>
+  </section>
+
+  <noscript>Lightkeeper needs JavaScript enabled.</noscript>
+
+  <!-- Load order matters: each script depends only on the ones above it. -->
+  <script src="vendor/three.min.js"></script>
+  <script src="src/namespace.js"></script>
+  <script src="src/i18n/locales/en.js"></script>
+  <script src="src/i18n/locales/de.js"></script>
+  <script src="src/i18n/locales/ro.js"></script>
+  <script src="src/i18n/i18n.js"></script>
+  <script src="src/core/math.js"></script>
+  <script src="src/core/storage.js"></script>
+  <script src="src/core/Settings.js"></script>
+  <script src="src/render/RenderLoop.js"></script>
+  <script src="src/puzzle/board.js"></script>
+  <script src="src/puzzle/trace.js"></script>
+  <script src="src/puzzle/solver.js"></script>
+  <script src="src/puzzle/generator.js"></script>
+  <script src="src/puzzle/daily.js"></script>
+  <script src="src/puzzle/editor.js"></script>
+  <script src="src/data/levels.js"></script>
+  <script src="src/data/achievements.js"></script>
+  <script src="src/game/PuzzleSession.js"></script>
+  <script src="src/game/Progress.js"></script>
+  <script src="src/game/CustomLibrary.js"></script>
+  <script src="src/audio/Sound.js"></script>
+  <script src="src/models/kit.js"></script>
+  <script src="src/models/pieces.js"></script>
+  <script src="src/models/scenery.js"></script>
+  <script src="src/view/BoardView.js"></script>
+  <script src="src/view/BeamView.js"></script>
+  <script src="src/ui/dom.js"></script>
+  <script src="src/ui/pieceInfo.js"></script>
+  <script src="src/ui/BoardCursor.js"></script>
+  <script src="src/ui/Hud.js"></script>
+  <script src="src/ui/LevelSelect.js"></script>
+  <script src="src/ui/StatsView.js"></script>
+  <script src="src/ui/AchievementsView.js"></script>
+  <script src="src/ui/LibraryView.js"></script>
+  <script src="src/ui/WorkshopPanel.js"></script>
+  <script src="src/ui/UI.js"></script>
+  <script src="src/workshop/Workshop.js"></script>
+  <script src="src/Game.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
